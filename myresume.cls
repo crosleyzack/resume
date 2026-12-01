@@ -128,6 +128,10 @@
 % Format section header
 \newcommand{\sectionfont}{\fontsize{\sectionFontSize}{\sectionFontSize}\color{\sectionColor}\bfseries}
 \setlength{\fboxsep}{\sectionBgPadding}
+%   \colorbox and \fbox each add \fboxsep on both sides of the header.
+%   Shrink the inner \parbox by that 4x padding so the bar fits \textwidth.
+%   Without this, every section is 3mm too wide (Overfull \hbox warning).
+\newcommand{\sectionBoxWidth}{\dimexpr\textwidth-4\fboxsep\relax}
 \setlength{\fboxrule}{0mm}
 \titlespacing*{\section}{0mm}{\beforeSection}{\afterSection}
 \titleformat{\section}
@@ -135,7 +139,7 @@
   {\sectionfont}
   {}
   {0mm}
-  {\colorbox{accent}{\fbox{\parbox{\textwidth}{\MakeUppercase{#1}}}}}
+  {\colorbox{accent}{\fbox{\parbox{\sectionBoxWidth}{\MakeUppercase{#1}}}}}
 
 % Format subsection header
 \newcommand{\subsectionfont}{\fontsize{\subsectionFontSize}{\subsectionFontSize}\color{accent}}
