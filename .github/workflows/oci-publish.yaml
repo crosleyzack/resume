@@ -48,15 +48,21 @@ jobs:
       - name: Log in to GHCR
         run: echo "${{ github.token }}" | crane auth login ghcr.io -u ${{ github.actor }} --password-stdin
 
-        # NOTE: for this to work you have to add the
-        # - add the resume repo as the associate repository
-        # - update package settings `Manage Actions access` to give this repo write permissions
+      # NOTE: for this to work you have to add the
+      # - add the resume repo as the associate repository
+      # - update package settings `Manage Actions access` to give this repo write permissions
       - name: Push OCI images
         run: |
           crane push oci-layout ghcr.io/${{ steps.repo.outputs.repository }}:latest
           crane push oci-layout ghcr.io/${{ steps.repo.outputs.repository }}:${{ github.sha }}
 
-      # NOTE: err in 4.1.0+, see https://github.com/sigstore/cosign-installer/issues/222
+      # cosign-installer 4.1.0+ needs envsubst, which ubuntu-slim does not have.
+      # See https://github.com/sigstore/cosign-installer/issues/222
+      - name: Install gettext-base for envsubst
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gettext-base
+
       - name: Install cosign
         uses: sigstore/cosign-installer@v4.1.4
 
